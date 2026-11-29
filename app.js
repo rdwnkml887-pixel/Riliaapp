@@ -237,7 +237,7 @@ function startCoupleWatch(){
     const yearly=new Date(nextOccurrence(st,false,today)||today);
     const monthly=nextOccurrence(st,true,today);
     const left=ts=>Math.round((ts-today)/DAY);
-    let txt=diff+' hari bersama ♡';
+    let txt=(diff+1)+' hari bersama ♡';
     if(monthly!==null)txt+='\nBulanan berikutnya: '+left(monthly)+' hari lagi';
     txt+='\nAnniversary tahunan: '+left(yearly.getTime())+' hari lagi';
     box.style.whiteSpace='pre-line';box.textContent=txt;

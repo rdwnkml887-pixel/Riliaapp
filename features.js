@@ -5,7 +5,7 @@ const mk=(t,c)=>{const e=document.createElement(t);if(c)e.textContent=c;return e
 
 document.querySelectorAll('#space .tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#space .tabs button').forEach(x=>x.classList.toggle('selected',x===b));
-  ['chat','loc','mem','cal'].forEach(t=>$('t-'+t).classList.toggle('hidden',t!==b.dataset.t));
+  ['chat','loc','mem','cal','pet'].forEach(t=>$('t-'+t).classList.toggle('hidden',t!==b.dataset.t));
 });
 
 function stopSpace(){
