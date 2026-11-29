@@ -1,35 +1,15 @@
-const $=id=>document.getElementById(id);
-let mode='login', currentUser=null, myInviteCode=null;
-const notice=(msg)=>{$('notice').textContent=msg};
-function setMode(next){mode=next;$('loginTab').classList.toggle('selected',mode==='login');$('registerTab').classList.toggle('selected',mode==='register');$('displayName').parentElement.style.display=mode==='register'?'block':'none';$('authSubmit').textContent=mode==='login'?'Masuk':'Buat akun';$('password').autocomplete=mode==='login'?'current-password':'new-password'}
+const $=id=>document.getElementById(id);let mode='login',user=null,userData=null,unsubIncoming=null,unsubSent=null;
+const say=m=>$('notice').textContent=m;
+function setMode(m){mode=m;$('loginTab').classList.toggle('selected',m==='login');$('registerTab').classList.toggle('selected',m==='register');$('nameWrap').style.display=m==='register'?'block':'none';$('authSubmit').textContent=m==='login'?'Masuk':'Buat akun'}
 $('loginTab').onclick=()=>setMode('login');$('registerTab').onclick=()=>setMode('register');setMode('login');
-function makeCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out}
-async function ensureUserDoc(user,name=''){
- const ref=db.collection('users').doc(user.uid), snap=await ref.get();
- if(!snap.exists){
-  const code=makeCode(), displayName=name||user.email?.split('@')[0]||'Pengguna RILIA';
-  await ref.set({uid:user.uid,email:user.email||'',displayName,inviteCode:code,partnerUid:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await db.collection('pairCodes').doc(code).set({ownerUid:user.uid,ownerName:displayName,partnerUid:null,partnerName:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- }
- const fresh=await ref.get();return fresh.data();
-}
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authSubmit').disabled=true;try{
- const email=$('email').value.trim(),password=$('password').value;
- if(mode==='register'){const name=$('displayName').value.trim();if(!name)throw Error('Isi nama panggilan terlebih dahulu.');const cred=await auth.createUserWithEmailAndPassword(email,password);await ensureUserDoc(cred.user,name);notice('Akun RILIA berhasil dibuat.');}
- else{await auth.signInWithEmailAndPassword(email,password);notice('Berhasil masuk ke RILIA.');}
- }catch(err){notice(err.message||'Terjadi kesalahan.')}finally{$('authSubmit').disabled=false}});
+function code(){const s='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:8},()=>s[Math.floor(Math.random()*s.length)]).join('')}
+async function loadProfile(u,name=''){const ref=db.collection('users').doc(u.uid);let snap=await ref.get();if(!snap.exists){let c=code();await ref.set({uid:u.uid,email:u.email,displayName:name||u.email.split('@')[0],inviteCode:c,partnerUid:null,createdAt:firebase.firestore.FieldValue.serverTimestamp()});snap=await ref.get()}const d=snap.data();const codeRef=db.collection('pairCodes').doc(d.inviteCode);const cs=await codeRef.get();if(!cs.exists)await codeRef.set({ownerUid:u.uid,ownerName:d.displayName,createdAt:firebase.firestore.FieldValue.serverTimestamp()});return d}
+$('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;try{let email=$('email').value.trim(),pw=$('password').value;if(mode==='register'){let n=$('displayName').value.trim();if(!n)throw Error('Isi nama panggilan.');await auth.createUserWithEmailAndPassword(email,pw);say('Akun dibuat. Menyiapkan profil...')}else{await auth.signInWithEmailAndPassword(email,pw);say('Berhasil masuk.')}}catch(e){say(e.message)}finally{$('authSubmit').disabled=false}};
 $('logout').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async user=>{currentUser=user;$('authPanel').classList.toggle('hidden',!!user);$('userPanel').classList.toggle('hidden',!user);if(!user){notice('Masuk atau daftar untuk menggunakan akun RILIA.');return}
- try{const data=await ensureUserDoc(user);myInviteCode=data.inviteCode;$('hello').textContent='Halo, '+(data.displayName||'');$('myCode').textContent=data.inviteCode||'—';await refreshPair(data)}catch(err){notice('Gagal memuat profil: '+err.message)}});
-async function refreshPair(data){
- const pair=await db.collection('pairCodes').doc(data.inviteCode).get();
- const partnerUid=pair.exists?pair.data().partnerUid:null;
- if(partnerUid){$('pairStatus').textContent='Terhubung dengan '+(pair.data().partnerName||'pasangan')+'.';}
- else{$('pairStatus').textContent='Belum terhubung dengan pasangan.';}
-}
-$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(myInviteCode);notice('Kode undangan disalin.')}catch(e){notice('Kode kamu: '+myInviteCode)}};
-$('joinForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('joinCode').value.trim().toUpperCase();if(!code){notice('Masukkan kode pasangan.');return}if(code===myInviteCode){notice('Kamu tidak bisa memasukkan kode milik sendiri.');return}
- try{const pairRef=db.collection('pairCodes').doc(code), mine=db.collection('users').doc(currentUser.uid);
- await db.runTransaction(async tx=>{const a=await tx.get(mine),b=await tx.get(pairRef);if(!a.exists||!b.exists)throw Error('Kode tidak ditemukan. Periksa kembali kode pasangan.');if(b.data().ownerUid===currentUser.uid)throw Error('Kamu tidak bisa memasukkan kode milik sendiri.');if(a.data().partnerUid||b.data().partnerUid)throw Error('Salah satu akun sudah terhubung dengan pasangan lain.');tx.update(pairRef,{partnerUid:currentUser.uid,partnerName:a.data().displayName});tx.update(mine,{partnerUid:b.data().ownerUid});});
- $('joinCode').value='';notice('Berhasil menghubungkan akun pasangan!');const fresh=await mine.get();await refreshPair(fresh.data());
- }catch(err){notice(err.message||'Gagal menghubungkan pasangan.')}});
+auth.onAuthStateChanged(async u=>{user=u;$('authPanel').classList.toggle('hidden',!!u);$('userPanel').classList.toggle('hidden',!u);if(unsubIncoming)unsubIncoming();if(unsubSent)unsubSent();if(!u){say('Masuk atau daftar untuk menggunakan RILIA.');return}try{userData=await loadProfile(u);$('hello').textContent='Halo, '+userData.displayName;$('myCode').textContent=userData.inviteCode;await refreshPair();watchInvites()}catch(e){say('Firestore: '+e.message)}});
+async function refreshPair(){const s=await db.collection('users').doc(user.uid).get();userData=s.data();if(userData.partnerUid){const p=await db.collection('users').doc(userData.partnerUid).get();$('pairStatus').textContent=p.exists?'Terhubung dengan '+p.data().displayName+'.':'Akun pasangan terhubung.'}else $('pairStatus').textContent='Belum terhubung dengan pasangan.'}
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(userData.inviteCode);say('Kode disalin.')}catch(e){say('Kode undangan: '+userData.inviteCode)}};
+$('joinForm').onsubmit=async e=>{e.preventDefault();let c=$('joinCode').value.trim().toUpperCase();try{if(c===userData.inviteCode)throw Error('Tidak bisa memakai kode sendiri.');if(userData.partnerUid)throw Error('Akunmu sudah terhubung.');let codeSnap=await db.collection('pairCodes').doc(c).get();if(!codeSnap.exists)throw Error('Kode tidak ditemukan.');let target=codeSnap.data();if(target.ownerUid===user.uid)throw Error('Kode milik akunmu.');let targetSnap=await db.collection('users').doc(target.ownerUid).get();if(!targetSnap.exists||targetSnap.data().partnerUid)throw Error('Pemilik kode sudah memiliki pasangan atau akun tidak tersedia.');let id=target.ownerUid+'_'+user.uid;let ref=db.collection('pairInvites').doc(id);await ref.set({recipientUid:target.ownerUid,requesterUid:user.uid,requesterName:userData.displayName,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('joinCode').value='';say('Permintaan terkirim. Menunggu persetujuan pasangan.')}catch(e){say(e.message)}};
+function watchInvites(){unsubIncoming=db.collection('pairInvites').where('recipientUid','==',user.uid).where('status','==','pending').onSnapshot(s=>{let el=$('incoming');if(s.empty){el.textContent='Tidak ada permintaan masuk.';return}el.innerHTML='';s.forEach(doc=>{let d=doc.data(),row=document.createElement('div');row.className='invite';let t=document.createElement('span');t.textContent=d.requesterName+' ingin terhubung';let b=document.createElement('button');b.textContent='Terima';b.onclick=()=>acceptInvite(doc.id,d);row.append(t,b);el.append(row)})},e=>say('Permintaan masuk: '+e.message));
+unsubSent=db.collection('pairInvites').where('requesterUid','==',user.uid).where('status','==','accepted').onSnapshot(async s=>{if(!s.empty){let d=s.docs[0].data();let ref=db.collection('users').doc(user.uid);let snap=await ref.get();if(!snap.data().partnerUid){await ref.update({partnerUid:d.recipientUid});await refreshPair();say('Pasangan berhasil terhubung!')}}},e=>say('Status undangan: '+e.message))}
+async function acceptInvite(id,d){try{if(userData.partnerUid)throw Error('Akunmu sudah terhubung.');let inv=db.collection('pairInvites').doc(id);await db.runTransaction(async tx=>{let is=await tx.get(inv),us=await tx.get(db.collection('users').doc(user.uid));if(!is.exists||is.data().status!=='pending')throw Error('Undangan sudah tidak berlaku.');if(us.data().partnerUid)throw Error('Akunmu sudah terhubung.');tx.update(inv,{status:'accepted',acceptedAt:firebase.firestore.FieldValue.serverTimestamp()});tx.update(db.collection('users').doc(user.uid),{partnerUid:d.requesterUid})});await refreshPair();say('Undangan diterima. Menunggu sinkronisasi pasangan.')}catch(e){say(e.message)}}

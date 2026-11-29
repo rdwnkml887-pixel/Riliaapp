@@ -1,17 +1,18 @@
-# RILIA v2 — Akun dan Pairing
+# RILIA v3 — Pairing dengan persetujuan
 
-## Isi
-- Registrasi email/password Firebase Authentication
-- Login/logout
-- Profil pengguna di Cloud Firestore
-- Kode undangan 8 karakter
-- Pairing dua akun menggunakan transaksi Firestore
+## Perubahan
+- Kode undangan berada di `pairCodes/{code}`; pencarian profil publik tidak diperlukan.
+- Pemilik kode menerima permintaan.
+- Pemilik akun harus menyetujui sebelum pasangan terhubung.
+- `users` tidak mengizinkan list.
+- Permintaan pasangan tersimpan di `pairInvites`.
 
-## Sebelum dipakai
-1. Isi `firebase-config.js` dengan konfigurasi Web App RILIA dari Firebase Console.
-2. Publikasikan file di root repository GitHub Pages.
-3. Terapkan isi `firestore.rules` melalui Firebase Console > Firestore Database > Rules > Publish.
-4. Pastikan Authentication > Sign-in method > Email/Password aktif.
+## Instalasi
+1. Unggah semua file ke root GitHub Pages, menggantikan file versi sebelumnya.
+2. Firebase Console > Firestore Database > Rules: ganti seluruh rules dengan isi `firestore.rules`, lalu Publish.
+3. Pastikan Authentication Email/Password aktif.
+4. Muat ulang website. Logout lalu login kembali agar dokumen `pairCodes` dibuat untuk akun lama.
+5. Untuk mencoba pairing, gunakan akun kedua dengan email berbeda pada browser/perangkat lain.
 
-## Catatan keamanan dan batasan
-Ini adalah MVP awal. Kode pairing dicari melalui query Firestore; untuk produksi, sebaiknya pairing dipindahkan ke backend tepercaya (misalnya Cloud Functions) dengan pembatasan percobaan, kode sekali pakai, dan verifikasi dua pihak. Jangan gunakan data sensitif sungguhan sebelum audit keamanan.
+## Catatan
+Ini MVP web. Sebelum penggunaan luas, lakukan pengujian keamanan dan tambahkan rate limiting, verifikasi email, serta proses penghapusan akun/data. Firebase Web config bersifat publik; Rules adalah lapisan kontrol akses.
