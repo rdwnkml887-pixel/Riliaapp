@@ -1,11 +1,1 @@
-{
-  "name": "RILIA — Your Love, Your Space",
-  "short_name": "RILIA",
-  "description": "Ruang pribadi untuk menyimpan momen bersama pasangan.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#fffaf8",
-  "theme_color": "#f8e8ef",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
-}
+{"name":"RILIA — Your Love, Your Space","short_name":"RILIA","start_url":"./","scope":"./","display":"standalone","background_color":"#fffaf8","theme_color":"#f8e8ef","icons":[]}
