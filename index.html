@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8e8ef">
+  <meta name="description" content="RILIA — ruang kecil untuk dua hati.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>RILIA — Your Love, Your Space</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div><div class="brand">RILIA<span>♥</span></div><div class="tagline">YOUR LOVE, YOUR SPACE</div></div>
+      <button class="avatar" aria-label="Profil">♡</button>
+    </header>
+
+    <section class="welcome">
+      <p class="eyebrow">RUANG KECIL KALIAN</p>
+      <h1>Every moment<br>is better <em>together.</em></h1>
+      <p class="muted">Simpan cerita, waktu, dan momen berharga berdua.</p>
+    </section>
+
+    <section class="pair-card">
+      <div class="pair-head"><span>OUR LITTLE WORLD</span><span class="online-dot">● DEMO</span></div>
+      <div class="pair-content">
+        <div class="heart-orbit">♥</div>
+        <div><div class="days" id="days">—</div><div class="muted small">hari bersama</div></div>
+      </div>
+      <div class="pair-foot" id="anniversaryLabel">Atur tanggal jadian kalian</div>
+    </section>
+
+    <section class="section-heading"><h2>Ruang RILIA</h2><span>UNTUK KALIAN</span></section>
+    <section class="feature-grid">
+      <button class="feature" data-feature="Lokasi"><span class="feature-icon">⌖</span><b>Lokasi</b><small>Berbagi tempat</small></button>
+      <button class="feature" data-feature="Chat"><span class="feature-icon">♡</span><b>Chat</b><small>Pesan berdua</small></button>
+      <button class="feature" data-feature="Kenangan"><span class="feature-icon">▧</span><b>Kenangan</b><small>Album bersama</small></button>
+      <button class="feature" data-feature="Kalender"><span class="feature-icon">▦</span><b>Kalender</b><small>Hari spesial</small></button>
+      <button class="feature" data-feature="Couple Pet"><span class="feature-icon">♧</span><b>Couple Pet</b><small>Rawat bersama</small></button>
+      <button class="feature" data-feature="Love Notes"><span class="feature-icon">✉</span><b>Love Notes</b><small>Catatan manis</small></button>
+    </section>
+
+    <section class="setup-card">
+      <h2>Mulai cerita kalian</h2>
+      <p class="muted">Atur tanggal jadian untuk menghitung hari bersama.</p>
+      <label for="startDate">Tanggal jadian</label>
+      <div class="date-row"><input id="startDate" type="date"><button id="saveDate">Simpan</button></div>
+    </section>
+    <nav class="bottom-nav"><a class="active" href="#">⌂<small>Home</small></a><a href="#features">♡<small>Ruang</small></a><a href="#setup">▦<small>Kalender</small></a><a href="#profile">○<small>Profil</small></a></nav>
+    <footer>RILIA · Versi prototipe gratis</footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
