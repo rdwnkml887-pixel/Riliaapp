@@ -31,3 +31,7 @@ body.paired #notice.show{display:block}
 body.pg-home .rb{display:block}
 #dot{position:absolute;top:8px;right:8px;width:11px;height:11px;border-radius:50%;background:#ff4d6d;display:none}
 #dot.on{display:block}
+#heart{display:none;position:fixed;top:calc(2px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:54px;z-index:5;animation:beat 1.2s infinite}
+body.together.pg-home #heart{display:block}
+body.together #pill{top:calc(66px + env(safe-area-inset-top,0px));border-color:#ff6fa5}
+@keyframes beat{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.25)}}

@@ -1,5 +1,5 @@
 // Tampilan beranda: peta, pill jadian, tile menu, navigasi bawah
-const PAGES=['chat','loc','mem','cal','pet','wid'];
+const PAGES=['chat','loc','mem','cal','pet','wid','har'];
 let lastDocs=[],lastKm=null,lastDays=null,avs={},sat=false,baseL=null;
 let map=null,layers=[],hp={partner:'Pasangan'},noticeT=null;
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -11,6 +11,8 @@ function go(t){
   PAGES.forEach(p=>$('t-'+p).classList.toggle('hidden',p!==t));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.g===t));
   if(t==='wid')renderWid();
+  if(t==='me')renderStats();
+  if(t==='har')renderHar();
   if(t==='chat'){try{localStorage.setItem('seen_'+user.uid,Date.now());}catch(e){}$('dot').classList.remove('on');}
   if(t==='home'&&map)setTimeout(()=>map.invalidateSize(),60);
 }
@@ -25,14 +27,14 @@ function km(a,b){const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
 
 function drawMap(docs){
   layers.forEach(l=>map.removeLayer(l));layers=[];
-  const pts=[];
+  const pts=[];document.body.classList.remove('together');$('pillSub').textContent='JADIAN';
   docs.forEach(d=>{const x=d.data(),me=d.id===user.uid,n=(me?userData.displayName:hp.partner)||'?';
     const ic=L.divIcon({className:'',html:avHtml(d.id,me,n),iconSize:[48,48],iconAnchor:[24,24]});
     layers.push(L.marker([x.lat,x.lng],{icon:ic}).addTo(map));pts.push([x.lat,x.lng]);});
   if(pts.length===2){
     layers.push(L.polyline(pts,{color:'#a78bfa',dashArray:'6 8',weight:4}).addTo(map));
-    const mid=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2],d=km(pts[0],pts[1]);lastKm=d;
-    layers.push(L.marker(mid,{icon:L.divIcon({className:'',html:'<div class="km">'+(d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0)+' km')+'</div>',iconSize:[70,24],iconAnchor:[35,12]})}).addTo(map));
+    const mid=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2],d=km(pts[0],pts[1]);lastKm=d;document.body.classList.toggle('together',d<.1);$('pillSub').textContent=d<.1?'SEDANG BERSAMA 💞':'JADIAN';
+    layers.push(L.marker(mid,{icon:L.divIcon({className:'',html:'<div class="km">'+(d<.1?'💞 Bersama':d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0)+' km')+'</div>',iconSize:[70,24],iconAnchor:[35,12]})}).addTo(map));
     map.fitBounds(pts,{padding:[70,70],maxZoom:15});
   }else if(pts.length===1)map.setView(pts[0],14);
 }
