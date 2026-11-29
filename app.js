@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let mode='login', user=null, userData=null, unsubIncoming=null, unsubSent=null;
+let mode='login', user=null, userData=null, unsubIncoming=null, unsubSent=null, unsubCouple=null;
 const say=m=>{$('notice').textContent=m};
 
 function setMode(m){
@@ -76,7 +76,8 @@ auth.onAuthStateChanged(async u=>{
   $('userPanel').classList.toggle('hidden',!u);
   if(unsubIncoming){unsubIncoming();unsubIncoming=null;}
   if(unsubSent){unsubSent();unsubSent=null;}
-  if(!u){say('Masuk atau daftar untuk menggunakan RILIA.');return;}
+  if(unsubCouple){unsubCouple();unsubCouple=null;}
+  if(!u){if(typeof startSpace==='function')startSpace();say('Masuk atau daftar untuk menggunakan RILIA.');return;}
   try{
     userData=await loadProfile(u);
     $('hello').textContent='Halo, '+userData.displayName;
@@ -97,6 +98,8 @@ async function refreshPair(){
   }else{
     $('pairStatus').textContent='Belum terhubung dengan pasangan.';
   }
+  startCoupleWatch();
+  if(typeof startSpace==='function')startSpace();
 }
 
 $('copyCode').onclick=async()=>{
@@ -201,3 +204,56 @@ async function acceptInvite(id,data){
     say('Gagal menerima permintaan: '+(e.message||e.code));
   }
 }
+
+// ===== Hari jadian =====
+const DAY=86400000;
+const utc=(y,m,d)=>Date.UTC(y,m,d);
+function parseDate(s){const [y,m,d]=s.split('-').map(Number);return {y,m:m-1,d};}
+function todayUtc(){const n=new Date();return utc(n.getFullYear(),n.getMonth(),n.getDate());}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function nextOccurrence(start,monthly,today){
+  const t=new Date(today);let y=t.getUTCFullYear(),m=t.getUTCMonth();
+  for(let i=0;i<14;i++){
+    const mm=monthly?(m+i)%12:start.m, yy=monthly?y+Math.floor((m+i)/12):y+(i>0?i:0);
+    if(!monthly&&i>1)break;
+    const dd=Math.min(start.d,daysInMonth(yy,mm));
+    const ts=utc(yy,mm,dd);
+    if(ts>=today)return ts;
+  }
+  return null;
+}
+function coupleId(){return [user.uid,userData.partnerUid].sort().join('_');}
+
+function startCoupleWatch(){
+  if(unsubCouple){unsubCouple();unsubCouple=null;}
+  const box=$('loveCounter');
+  if(!userData||!userData.partnerUid){box.textContent='Hubungkan dengan pasangan dulu.';return;}
+  unsubCouple=db.collection('couples').doc(coupleId()).onSnapshot(snap=>{
+    if(!snap.exists){box.textContent='Tanggal jadian belum diatur. Pilih tanggal di bawah lalu simpan.';return;}
+    const s=snap.data().startDate; $('startDate').value=s;
+    const st=parseDate(s), today=todayUtc();
+    const diff=Math.floor((today-utc(st.y,st.m,st.d))/DAY);
+    if(diff<0){box.textContent='Jadian dimulai dalam '+(-diff)+' hari.';return;}
+    const yearly=new Date(nextOccurrence(st,false,today)||today);
+    const monthly=nextOccurrence(st,true,today);
+    const left=ts=>Math.round((ts-today)/DAY);
+    let txt=diff+' hari bersama ♡';
+    if(monthly!==null)txt+='\nBulanan berikutnya: '+left(monthly)+' hari lagi';
+    txt+='\nAnniversary tahunan: '+left(yearly.getTime())+' hari lagi';
+    box.style.whiteSpace='pre-line';box.textContent=txt;
+  },e=>{box.textContent='Gagal memuat tanggal jadian: '+(e.message||e.code);});
+}
+
+$('dateForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    if(!userData.partnerUid) throw Error('Hubungkan dengan pasangan dulu.');
+    const v=$('startDate').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw Error('Pilih tanggal dulu.');
+    await db.collection('couples').doc(coupleId()).set({
+      startDate:v,updatedBy:user.uid,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    say('Tanggal jadian disimpan.');
+  }catch(err){say('Gagal menyimpan tanggal: '+(err.message||err.code));}
+};
